@@ -20,7 +20,7 @@ class CommandeControllerV1
     public static function lister(): void
     {
         $commandes = CommandeModel::lister();
-        Reponse::ok($commandes);
+        Reponse::ok(["data" => $commandes]);
     }
 
     /**
@@ -43,7 +43,7 @@ class CommandeControllerV1
             return;
         }
 
-        Reponse::ok($commande);
+        Reponse::ok(["data" => $commande]);
     }
 
     public static function creer(): void
@@ -66,7 +66,7 @@ class CommandeControllerV1
         $id = CommandeModel::creer($data);
 
         Flight::response()->header('Location', "/api/v1/commandes/$id");
-        Reponse::ok(CommandeModel::trouver($id), 201);
+        Reponse::ok(["data" => CommandeModel::trouver($id)], 201);
     }
 
     public static function modifier(int $id): void
@@ -92,7 +92,7 @@ class CommandeControllerV1
         }
 
         CommandeModel::modifier($id, $data);
-        Reponse::ok(CommandeModel::trouver($id));
+        Reponse::ok(["data" => CommandeModel::trouver($id)]);
     }
 
     public static function supprimer(int $id): void
