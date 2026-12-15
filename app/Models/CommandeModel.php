@@ -1,12 +1,24 @@
 <?php
 
+namespace App\Models;
+
+use DateTime;
+use Flight;
+
 class CommandeModel
 {
+    /** Statuts autorisés (règle métier, alignée sur le DEFAULT SQL). */
     public const STATUTS = ['en_attente', 'payee', 'annulee', 'livree'];
 
+    /** Statut par défaut (miroir du DEFAULT de la table). */
     public const STATUT_DEFAUT = 'en_attente';
 
+    /** Format de date attendu pour `date_cmd`. */
     public const DATE_FORMAT = 'Y-m-d';
+
+    // =================================================================
+    // LECTURES
+    // =================================================================
 
     /**
      * Liste les commandes, avec filtres et pagination facultatifs.
@@ -22,42 +34,28 @@ class CommandeModel
         ?int    $limite = null,
         int     $decalage = 0
     ): array {
-        $pdo   = Flight::db();
-        $sql   = 'SELECT id, client, montant, statut, date_cmd FROM commandes';
-        $where = [];
+        $pdo    = Flight::db();
+        $sql    = 'SELECT id, client, montant, statut, date_cmd FROM commandes';
         $params = [];
 
         if ($statut !== null) {
-            $where[]           = 'statut = :statut';
+            $sql              .= ' WHERE statut = :statut';
             $params[':statut'] = $statut;
-        }
-
-        if ($where !== []) {
-            $sql .= ' WHERE ' . implode(' AND ', $where);
         }
 
         $sql .= ' ORDER BY id';
 
-        $withLimit = $limite !== null;
-        if ($withLimit) {
-            $sql .= ' LIMIT :limite OFFSET :decalage';
+        // LIMIT / OFFSET : interpolés en tant qu'entiers (cast = aucune injection possible).
+        // On évite ainsi PDO::PARAM_INT qui ne résout pas dans ce namespace.
+        if ($limite !== null) {
+            $sql .= ' LIMIT '  . max(0, (int) $limite)
+                  . ' OFFSET ' . max(0, (int) $decalage);
         }
 
         $stmt = $pdo->prepare($sql);
+        $stmt->execute($params); // $params vide = aucun paramètre lié
 
-        // Filtres texte
-        foreach ($params as $key => $value) {
-            $stmt->bindValue($key, $value, PDO::PARAM_STR);
-        }
-
-        // LIMIT / OFFSET doivent être liés en entier (surtout avec SQLite)
-        if ($withLimit) {
-            $stmt->bindValue(':limite',   $limite,           PDO::PARAM_INT);
-            $stmt->bindValue(':decalage', max(0, $decalage), PDO::PARAM_INT);
-        }
-
-        $stmt->execute();
-        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+        return $stmt->fetchAll();
     }
 
     /**
@@ -73,12 +71,15 @@ class CommandeModel
                FROM commandes
               WHERE id = :id'
         );
-        $stmt->bindValue(':id', $id, PDO::PARAM_INT);
-        $stmt->execute();
+        $stmt->execute([':id' => $id]);
 
-        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        $row = $stmt->fetch();
         return $row === false ? null : $row;
     }
+
+    // =================================================================
+    // ÉCRITURES
+    // =================================================================
 
     /**
      * Crée une commande et retourne son id.
@@ -110,7 +111,7 @@ class CommandeModel
      *              false si aucune ligne modifiée — peut signifier
      *                    soit "id inexistant", soit "valeurs identiques".
      *                    Le contrôleur doit vérifier l'existence AVANT
-     *                    via trouver() pour distinguer un 404 d'un 200.
+     *                    via trouver()/existe() pour distinguer un 404 d'un 200.
      */
     public static function modifier(int $id, array $data): bool
     {
@@ -142,10 +143,14 @@ class CommandeModel
     {
         $pdo  = Flight::db();
         $stmt = $pdo->prepare('DELETE FROM commandes WHERE id = :id');
-        $stmt->bindValue(':id', $id, PDO::PARAM_INT);
-        $stmt->execute();
+        $stmt->execute([':id' => $id]);
         return $stmt->rowCount() > 0;
     }
+
+    // =================================================================
+    // VALIDATION (règles de gestion partagées web + API)
+    // =================================================================
+
     /**
      * Valide les données d'une commande.
      *

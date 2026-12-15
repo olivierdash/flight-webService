@@ -37,10 +37,10 @@
 
 | ID | Tâche | Resp. | Dépend de | Durée cible | Durée réalisée | Durée restante |
 |----|-------|-------|-----------|------------:|---------------:|---------------:|
-| 2.1 | Créer `api/routes.php` + groupe `/api/v1` | Fana | 1.3 | 4 | — | 4 |
-| 2.2 | Créer `CommandeControllerV1.php` (`lister`, `lire`) | Fana | 2.1 | 7 | — | 7 |
-| 2.3 | Charger `api/routes.php` dans `index.php` | Fana | 2.1 | 2 | — | 2 |
-| 2.4 | Tester `GET /api/v1/commandes` et `/1` | Fana | 2.2, 2.3 | 4 | — | 4 |
+| 2.1 | Créer `api/routes.php` + groupe `/api/v1` | Fana | 1.3 | 4 | 2 | 4 |
+| 2.2 | Créer `CommandeControllerV1.php` (`lister`, `lire`) | Fana | 2.1 | 7 | 5 | 7 |
+| 2.3 | Charger `api/routes.php` dans `index.php` | Fana | 2.1 | 2 | 0 | 2 |
+| 2.4 | Tester `GET /api/v1/commandes` et `/1` | Fana | 2.2, 2.3 | 4 | 1 | 4 |
 | 2.5 | Répondre aux questions 1 & 2 (table vide, HTML vs JSON) | Olivier | 2.4 | 3 | — | 3 |
 
 **Sous-total Phase 2 : 20 min** (dont Fana 17, Olivier 3)
