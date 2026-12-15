@@ -23,9 +23,9 @@
 
 | ID | Tâche | Resp. | Dépend de | Durée cible | Durée réalisée | Durée restante |
 |----|-------|-------|-----------|------------:|---------------:|---------------:|
-| 1.1 | Créer `CommandeModel.php` (5 méthodes, requêtes préparées) | Fana | 0.4 | 12 | — | 12 |
+| 1.1 | Créer `CommandeModel.php` (5 méthodes, requêtes préparées) | Fana | 0.4 | 12 | 5 | 0 |
 | 1.2 | Refactorer les routes web pour appeler le modèle | Fana | 1.1 | 5 | — | 5 |
-| 1.3 | Vérifier qu'aucun SQL ne reste dans routes/vues | Fana | 1.2 | 3 | — | 3 |
+| 1.3 | Vérifier qu'aucun SQL ne reste dans routes/vues | Fana | 1.2 | 3 | 1 | 3 |
 
 **Sous-total Phase 1 : 20 min**
 
