@@ -10,7 +10,7 @@
 
 | ID | Tâche | Resp. | Dépend de | Durée cible | Durée réalisée | Durée restante |
 |----|-------|-------|-----------|------------:|---------------:|---------------:|
-| 0.1 | Créer la branche `etape-1-webservice` | Fana | — | 2 | — | 2 |
+| 0.1 | Créer la branche `etape-1-webservice` | Fana | 1 | 2 | — | 2 |
 | 0.2 | Poser le tag `v0` sur l'état actuel | Olivier | 0.1 | 2 | — | 2 |
 | 0.3 | Vérifier démarrage de l'app + affichage HTML | Binôme | 0.2 | 5 | — | 5 |
 | 0.4 | Vérifier `curl -i /commandes` | Olivier | 0.3 | 6 | — | 6 |
